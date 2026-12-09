@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Portal - Registration</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <h1>User Registration</h1>
+      <a href="records.html">View All Records →</a>
+    </nav>
+
+    <form id="registrationForm">
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" name="full_name" placeholder="e.g. Kunal Swain" required />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" name="email" placeholder="e.g. kunal@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="e.g. +91 9876543210" />
+      </div>
+
+      <div class="form-group">
+        <label for="role">Role *</label>
+        <select id="role" name="role" required>
+          <option value="">-- Select Role --</option>
+          <option value="QA Engineer">QA Engineer</option>
+          <option value="Developer">Developer</option>
+          <option value="Manager">Manager</option>
+          <option value="Designer">Designer</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Gender *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="Male" required /> Male</label>
+          <label><input type="radio" name="gender" value="Female" /> Female</label>
+          <label><input type="radio" name="gender" value="Other" /> Other</label>
+        </div>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="newsletter" name="newsletter" />
+          Subscribe to project updates
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Additional Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Optional comments or bio..."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">Save Record</button>
+    </form>
+
+    <div id="statusMessage" class="status-msg"></div>
+  </div>
+
+  <script src="register.js"></script>
+</body>
+</html>
