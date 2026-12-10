@@ -3,6 +3,27 @@ const statusMessage = document.getElementById('statusMessage');
 const editModal = document.getElementById('editModal');
 const editForm = document.getElementById('editForm');
 const cancelEditBtn = document.getElementById('cancelEditBtn');
+const editError = document.getElementById('editError');
+
+// Edit-session token: bumped whenever an editor opens or closes, so a late
+// save/load response from an older session cannot touch a newer one.
+let editSession = 0;
+let editTrigger = null; // Edit button that opened the current editor
+
+function showEditError(text) {
+  editError.textContent = text;
+  editError.hidden = false;
+}
+
+function clearEditError() {
+  editError.textContent = '';
+  editError.hidden = true;
+}
+
+function focusEditButton(id) {
+  const btn = recordsBody.querySelector(`tr[data-user-id="${id}"] .btn-edit`);
+  if (btn) btn.focus();
+}
 
 function showStatus(text, type) {
   statusMessage.textContent = text;
@@ -37,7 +58,7 @@ async function loadRecords() {
           <td>${escapeHtml(user.notes || '-')}</td>
           <td>
             <div class="action-btns">
-              <button type="button" class="btn-edit" onclick="openEditModal(${user.id})">Edit</button>
+              <button type="button" class="btn-edit" onclick="openEditModal(${user.id}, this)">Edit</button>
               <button type="button" class="btn-delete" onclick="deleteUser(${user.id})">Delete</button>
             </div>
           </td>
@@ -60,9 +81,11 @@ function escapeHtml(value) {
 }
 
 // 2. PREFILL EDIT: Fetch single user via GET /api/users/get/:id and open modal
-async function openEditModal(id) {
+async function openEditModal(id, trigger) {
+  const session = ++editSession;
   try {
     const response = await fetch(`/api/users/get/${id}`);
+    if (session !== editSession) return; // a newer editor took over
     if (!response.ok) {
       showStatus('Could not load user details.', 'error');
       return;
@@ -80,14 +103,24 @@ async function openEditModal(id) {
     const radio = document.querySelector(`input[name="editGender"][value="${user.gender}"]`);
     if (radio) radio.checked = true;
 
-    editModal.classList.add('active');
+    clearEditError();
+    editTrigger = trigger || null;
+    editModal.showModal(); // native modal: traps focus, Escape closes
+    document.getElementById('editFullName').focus();
   } catch (err) {
-    showStatus('Network error while loading user.', 'error');
+    if (session === editSession) showStatus('Network error while loading user.', 'error');
   }
 }
 
 cancelEditBtn.addEventListener('click', () => {
-  editModal.classList.remove('active');
+  editModal.close();
+});
+
+// Runs for every close path (Cancel, Escape, successful save)
+editModal.addEventListener('close', () => {
+  editSession++; // invalidate any in-flight save for this session
+  if (editTrigger && editTrigger.isConnected) editTrigger.focus();
+  editTrigger = null;
 });
 
 // 3. UPDATE: Send modified fields via PUT /api/users/edit/:id
@@ -107,6 +140,9 @@ editForm.addEventListener('submit', async (event) => {
     notes: document.getElementById('editNotes').value,
   };
 
+  const session = editSession;
+  clearEditError();
+
   try {
     const response = await fetch(`/api/users/edit/${id}`, {
       method: 'PUT',
@@ -114,17 +150,25 @@ editForm.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (parseErr) {
+      // Non-JSON error body: fall back to the generic message below
+    }
 
     if (response.ok) {
-      editModal.classList.remove('active');
       showStatus(`Record #${id} updated successfully.`, 'success');
-      loadRecords(); // Refresh table with latest SQLite data
-    } else {
-      showStatus(data.error || 'Failed to update record.', 'error');
+      const stillActive = session === editSession;
+      if (stillActive) editModal.close(); // never close a newer session
+      await loadRecords(); // Refresh table with latest SQLite data
+      if (stillActive) focusEditButton(id); // table re-rendered: refocus this row's Edit
+    } else if (session === editSession) {
+      // Keep the editor open with the user's values so they can fix and retry
+      showEditError(data.error || `Failed to update record (HTTP ${response.status}).`);
     }
   } catch (err) {
-    showStatus('Network error while updating record.', 'error');
+    if (session === editSession) showEditError('Network error while updating record. Please try again.');
   }
 });
 

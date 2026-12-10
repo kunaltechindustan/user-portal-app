@@ -177,23 +177,15 @@ tr:hover {
   background-color: #4b5563;
 }
 
-/* Edit Modal Overlay */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
+/* Edit Modal (native <dialog> opened with showModal) */
+.modal-card::backdrop {
   background: rgba(0, 0, 0, 0.5);
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-  z-index: 100;
-}
-
-.modal-overlay.active {
-  display: flex;
 }
 
 .modal-card {
+  margin: auto;
+  border: none;
+  color: inherit;
   background: #ffffff;
   width: 100%;
   max-width: 560px;
@@ -201,6 +193,14 @@ tr:hover {
   border-radius: 8px;
   max-height: 90vh;
   overflow-y: auto;
+}
+
+.edit-error {
+  margin: 0 0 1rem;
+}
+
+.edit-error[hidden] {
+  display: none;
 }
 
 .modal-actions {

@@ -40,9 +40,9 @@
   </div>
 
   <!-- Edit Modal -->
-  <div id="editModal" class="modal-overlay">
-    <div class="modal-card">
-      <h2 style="margin-bottom: 1rem;">Edit User Record</h2>
+  <dialog id="editModal" class="modal-card" aria-labelledby="editModalTitle">
+      <h2 id="editModalTitle" style="margin-bottom: 1rem;">Edit User Record</h2>
+      <div id="editError" class="status-msg error edit-error" role="alert" hidden></div>
       <form id="editForm">
         <input type="hidden" id="editId" />
 
@@ -97,8 +97,7 @@
           <button type="submit" id="saveEditBtn">Update Record</button>
         </div>
       </form>
-    </div>
-  </div>
+  </dialog>
 
   <script src="records.js"></script>
 </body>
