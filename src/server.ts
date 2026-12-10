@@ -17,6 +17,7 @@ import express from 'express';
 import path from 'path';
 import userRoutes from './routes/users';
 import authRoutes from './routes/auth';
+import profileRoutes from './routes/profile';
 
 const app = express();
 const PORT = 3000;
@@ -30,6 +31,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 // Mount API routes under /api/users
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes);
 
 // Start the server
 app.listen(PORT, () => {

@@ -324,3 +324,77 @@ input:disabled {
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
+/* Profile page */
+.greeting {
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.avatar {
+  width: 96px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.profile-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.profile-section {
+  padding: 1.25rem 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.profile-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: 0 1rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.password-fields {
+  display: flex;
+  flex-direction: column;
+}
+
+.pw-new {
+  order: 1;
+}
+
+.pw-confirm {
+  order: 2;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.toggle-row label {
+  margin: 0;
+  font-weight: 400;
+}
